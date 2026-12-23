@@ -1,0 +1,54 @@
+{
+    "name": "seadanse/seadanse",
+    "description": "Official PHP client for the Seadanse API: create AI videos from text or an image.",
+    "keywords": [
+        "seadanse",
+        "ai-video",
+        "video-generation",
+        "text-to-video",
+        "image-to-video",
+        "seedance-2.5",
+        "api-client",
+        "sdk"
+    ],
+    "homepage": "https://seadanse.com",
+    "type": "library",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Seadanse",
+            "email": "support@seadanse.com",
+            "homepage": "https://seadanse.com"
+        }
+    ],
+    "support": {
+        "email": "support@seadanse.com",
+        "issues": "https://github.com/opensource-works/seadanse-php/issues",
+        "source": "https://github.com/opensource-works/seadanse-php",
+        "docs": "https://seadanse.com/developers/api-guide.md"
+    },
+    "require": {
+        "php": ">=8.1",
+        "ext-curl": "*",
+        "ext-json": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.5 || ^11.5 || ^12.5 || ^13.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Seadanse\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Seadanse\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

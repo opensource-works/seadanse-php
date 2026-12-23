@@ -1,0 +1,53 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.1', '8.2', '8.3', '8.4', '8.5', '8.6']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: curl, json
+          coverage: none
+          tools: composer:v2
+
+      # Packagist takes the version from the tag. The code sends its own copy
+      # in the User-Agent header, so both have to agree.
+      - name: The version in the code agrees with the tag
+        if: github.ref_type == 'tag'
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(sed -n "s/^    public const VERSION = '\(.*\)';$/\1/p" src/Client.php)
+          echo "version=$version tag=$TAG"
+          test -n "$version"
+          test "$TAG" = "v$version"
+
+      - run: composer validate --strict
+      - run: composer update --no-interaction --no-progress
+      - name: Syntax check
+        run: find src tests -name '*.php' -print0 | xargs -0 -n1 php -l
+      - run: vendor/bin/phpunit
+      # opcache optimizes code away, which has to leave the key protection alone.
+      - run: php -d opcache.enable_cli=1 vendor/bin/phpunit
